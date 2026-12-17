@@ -211,7 +211,7 @@ class RoomBookingServiceTest {
     @DisplayName("Una solicitud con identificador invalido lanza IllegalArgumentException")
     void identificadorInvalido_lanzaIllegalArgumentException(String id) {
         // Arrange
-        BookingRequest request = new BookingRequest(id, "DOMINGUETE", 0, true);
+        BookingRequest request = new BookingRequest(id, "DOMINGUETE", 2, true);
 
         List<Room> rooms = new ArrayList<>();
         rooms.add(new Room("A1", 30, true));
@@ -228,7 +228,7 @@ class RoomBookingServiceTest {
     @DisplayName("Una solicitud con un slot de tiempo invalido lanza IllegalArgumentException")
     void timeSlotInvalido_lanzaIllegalArgumentException(String slot) {
         // Arrange
-        BookingRequest request = new BookingRequest("9", slot, 0, true);
+        BookingRequest request = new BookingRequest("9", slot, 2, true);
 
         List<Room> rooms = new ArrayList<>();
         rooms.add(new Room("A1", 30, true));
