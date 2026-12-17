@@ -2,6 +2,7 @@ package es.upm.grise.profundizacion;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -9,25 +10,24 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 
 import es.upm.grise.profundizacion.RoomBookingService.*;
 
-
 class RoomBookingServiceTest {
-    // Implemente aquí las pruebas del método AssignedRoom
 
-    @Mock
     private RoomSchedule schedule;
-
-    @Mock
     private WaitingList waitingList;
-
-    @InjectMocks
     private RoomBookingService service;
+
+    @BeforeEach
+    void setUp() {
+        schedule = mock(RoomSchedule.class);
+        waitingList = mock(WaitingList.class);
+        service = new RoomBookingService(schedule, waitingList);
+    }
 
     @Test
     @DisplayName("Camino 1 (N1->N2->N9->N11): lista vacía y sin espera devuelve UNAVAILABLE")
