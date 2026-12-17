@@ -3,15 +3,15 @@ package es.upm.grise.profundizacion;
 import java.util.List;
 import java.util.Objects;
 
- /** 
- * Gestión de salas para actividades universitarias. Asigna una sala a una solicitud de reserva según el 
+ /**
+ * Gestión de salas para actividades universitarias. Asigna una sala a una solicitud de reserva según el
  * número de asistentes y la disponibilidad en la franja horaria solicitada.
- * Resumen de reglas (simplificado) 
+ * Resumen de reglas (simplificado)
  * - Valida los datos antes de utilizar la agenda o la lista de espera.
  * - Si la solicitud o la lista de salas es nula -> NullPointerException. Una lista de salas vacía es válida.
  * - Si hay menos de un asistente, o si el identificador de la solicitud
  *   o la franja horaria son nulos o están en blanco -> IllegalArgumentException
- * - Solo consulta la agenda para las salas que están en servicio y tienen aforo suficiente. Reserva la primera 
+ * - Solo consulta la agenda para las salas que están en servicio y tienen aforo suficiente. Reserva la primera
  *   de esas salas que esté libre en la franja solicitada y devuelve BOOKED
  * - Si no consigue reservar una sala y la solicitud admite espera, registra
  *   la solicitud en la lista de espera y devuelve WAITLISTED
@@ -27,27 +27,29 @@ public class RoomBookingService {
         this.waitingList = waitingList;
     }
 
-    public BookingResult assignRoom(BookingRequest request, List<Room> rooms) {
-        validate(request, rooms);
+    public BookingResult assignRoom(BookingRequest request, List<Room> rooms) { // 1
+        validate(request, rooms); // 2
 
-        for (Room room : rooms) {
-            if (!room.inService()) {
-                continue;
+        for (Room room : rooms) { // 3
+            if (!room.inService()) { // 4
+                continue; // Flecha al nodo 3
             }
-            if (room.capacity() < request.attendees()) {
-                continue;
+            if (room.capacity() < request.attendees()) { // 5
+                continue; // Flecha al nodo 3
             }
-            if (schedule.isAvailable(room.id(), request.timeSlot())) {
+            if (schedule.isAvailable(room.id(), request.timeSlot())) { // 6
+                // 7
                 schedule.reserve(room.id(), request.timeSlot(), request.id());
                 return BookingResult.BOOKED;
             }
         }
 
-        if (request.acceptsWaitingList()) {
+        if (request.acceptsWaitingList()) { // 9
+            // 10
             waitingList.add(request.id(), request.timeSlot(), request.attendees());
             return BookingResult.WAITLISTED;
         }
-        return BookingResult.UNAVAILABLE;
+        return BookingResult.UNAVAILABLE; // 11
     }
 
     private void validate(BookingRequest request, List<Room> rooms) {
