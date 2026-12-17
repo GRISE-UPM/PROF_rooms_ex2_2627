@@ -1,0 +1,1 @@
+El informe de jacoco indica que la cobertura del método assignRoom es del 100%. Del método validate me sale un 60% de ramas cubiertas (4/20). La cobertura global de ramas es del 80%.
