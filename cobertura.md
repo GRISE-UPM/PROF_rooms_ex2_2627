@@ -1,0 +1,1 @@
+Se ha conseguido una cobertura del 100% en todas las ramas de assignRoom, incluyendo las ramas de los nodos 9, 10 y 11, que corresponden a la aceptación o no de la lista de espera y la disponibilidad de salas.
