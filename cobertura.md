@@ -1,6 +1,6 @@
 # Cobertura de ramas de assignRoom
 
-JaCoCo muestra un 100% de coverage sobre el metodo assignRoom (6 / 6)
+JaCoCo muestra un 100% de coverage sobre el metodo assignRoom.
 
 # Ramas sin cubrir
 
