@@ -1,18 +1,31 @@
 package es.upm.grise.profundizacion;
 
 import java.util.List;
-import java.util.Objects;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+
+import es.upm.grise.profundizacion.RoomBookingService.BookingRequest;
+import es.upm.grise.profundizacion.RoomBookingService.BookingResult;
+import es.upm.grise.profundizacion.RoomBookingService.Room;
+import es.upm.grise.profundizacion.RoomBookingService.RoomSchedule;
+import es.upm.grise.profundizacion.RoomBookingService.WaitingList;
+
 
 class RoomBookingServiceTest {
     private RoomSchedule schedule;
     private WaitingList waitingList;
     private RoomBookingService service;
 
-    @BeforeEach
-    void setUp() {
-        schedule = mock(RoomSchedule.class);
-        waitingList = mock(WaitingList.class);
-        service = new RoomBookingService(schedule, waitingList);
+
+    private static BookingRequest request(boolean acceptWaitingList) {
+        return new BookingRequest("request-1", "morning", 10, acceptWaitingList);
     }
 
     // NullPointerException tests for null request and null room list
@@ -20,14 +33,20 @@ class RoomBookingServiceTest {
     // Camino 1: null request
     @Test
     void throwsNullPointerExceptionForNullRequest_Camino1() {
-        assertThrows(NullPointerException.class, () -> service.assignRoom(null, List.of()));
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> service.assignRoom(null, List.of()));
+        assertNotNull(exception);
         verifyNoInteractions(schedule, waitingList);
     }
 
     // Camino 5: null room list
     @Test
     void throwsNullPointerExceptionForNullRoomList_Camino5() {
-        assertThrows(NullPointerException.class, () -> service.assignRoom(request(true), null));
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> service.assignRoom(request(true), null));
+        assertNotNull(exception);
         verifyNoInteractions(schedule, waitingList);
     }
 
@@ -36,32 +55,43 @@ class RoomBookingServiceTest {
     // Camino 2: attendees < 1
     @Test
     void rejectsInvalidRequestData_Camino2() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> service.assignRoom(new BookingRequest("id", "slot", 0, true), List.of()));
+        assertNotNull(exception);
         verifyNoInteractions(schedule, waitingList);
     }
 
     // Camino 3: request id is null or blank
     @Test
     void rejectsInvalidRequestData_Camino3() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exceptionForNull = assertThrows(IllegalArgumentException.class,
                 () -> service.assignRoom(new BookingRequest(null, "slot", 1, true), List.of()));
-        assertThrows(IllegalArgumentException.class,
+        assertNotNull(exceptionForNull);
+
+        IllegalArgumentException exceptionForEmpty = assertThrows(IllegalArgumentException.class,
                 () -> service.assignRoom(new BookingRequest("", "slot", 1, true), List.of()));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.assignRoom(new BookingRequest("\t", null, 1, true), List.of()));
+        assertNotNull(exceptionForEmpty);
+
+        IllegalArgumentException exceptionForWhitespace = assertThrows(IllegalArgumentException.class,
+                () -> service.assignRoom(new BookingRequest("\t", "slot", 1, true), List.of()));
+        assertNotNull(exceptionForWhitespace);
         verifyNoInteractions(schedule, waitingList);
     }
 
     // Camino 4: slot is null or blank
     @Test
     void rejectsInvalidRequestData_Camino4() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exceptionForNull = assertThrows(IllegalArgumentException.class,
                 () -> service.assignRoom(new BookingRequest("id", null, 1, true), List.of()));
-        assertThrows(IllegalArgumentException.class,
+        assertNotNull(exceptionForNull);
+
+        IllegalArgumentException exceptionForEmpty = assertThrows(IllegalArgumentException.class,
                 () -> service.assignRoom(new BookingRequest("id", "", 1, true), List.of()));
-        assertThrows(IllegalArgumentException.class,
+        assertNotNull(exceptionForEmpty);
+
+        IllegalArgumentException exceptionForWhitespace = assertThrows(IllegalArgumentException.class,
                 () -> service.assignRoom(new BookingRequest("id", "\t", 1, true), List.of()));
+        assertNotNull(exceptionForWhitespace);
         verifyNoInteractions(schedule, waitingList);
     }
 
@@ -86,25 +116,7 @@ class RoomBookingServiceTest {
 
     // Camino 7: WAITLISTED
     @Test
-    void returnsWaitlistedWhenNoEligibleRoomIsAvailableAndWaitingListIsNotAccepted_Camino7() {
-        when(schedule.isAvailable("room-1", "morning")).thenReturn(false);
-        when(schedule.isAvailable("room-2", "morning")).thenReturn(false);
-
-        BookingResult result = service.assignRoom(request(false), List.of(
-                new Room("room-1", 10, true),
-                new Room("room-2", 10, true)
-        ));
-
-        assertEquals(BookingResult.WAITLISTED, result);
-        verify(schedule).isAvailable("room-1", "morning");
-        verify(schedule).isAvailable("room-2", "morning");
-        verifyNoMoreInteractions(schedule);
-        verifyNoInteractions(waitingList);
-    }
-
-    // Camino 8: UNAVAILABLE
-    @Test
-    void addsRequestToUNAVAILABLE_Camino8() {
+    void addsRequestToWaitingListWhenNoEligibleRoomIsAvailableAndWaitingListIsAccepted_Camino7() {
         when(schedule.isAvailable("room-1", "morning")).thenReturn(false);
         when(schedule.isAvailable("room-2", "morning")).thenReturn(false);
 
@@ -113,12 +125,30 @@ class RoomBookingServiceTest {
                 new Room("room-2", 10, true)
         ));
 
-        assertEquals(BookingResult.UNAVAILABLE, result);
+        assertEquals(BookingResult.WAITLISTED, result);
         verify(schedule).isAvailable("room-1", "morning");
         verify(schedule).isAvailable("room-2", "morning");
         verifyNoMoreInteractions(schedule);
         verify(waitingList).add("request-1", "morning", 10);
         verifyNoMoreInteractions(waitingList);
+    }
+
+    // Camino 8: UNAVAILABLE
+    @Test
+    void returnsUnavailableWhenNoEligibleRoomIsAvailableAndWaitingListIsNotAccepted_Camino8() {
+        when(schedule.isAvailable("room-1", "morning")).thenReturn(false);
+        when(schedule.isAvailable("room-2", "morning")).thenReturn(false);
+
+        BookingResult result = service.assignRoom(request(false), List.of(
+                new Room("room-1", 10, true),
+                new Room("room-2", 10, true)
+        ));
+
+        assertEquals(BookingResult.UNAVAILABLE, result);
+        verify(schedule).isAvailable("room-1", "morning");
+        verify(schedule).isAvailable("room-2", "morning");
+        verifyNoMoreInteractions(schedule);
+        verifyNoInteractions(waitingList);
     }
 
     // Extra tests for empty room list and waiting list behavior
@@ -130,7 +160,6 @@ class RoomBookingServiceTest {
         verifyNoInteractions(schedule, waitingList);
     }
 
-    // Extra tests for waiting list behavior
     @Test
     void returnsUnavailableWhenEligibleRoomsAreOccupiedAndWaitingListIsNotAccepted() {
         when(schedule.isAvailable("room-1", "morning")).thenReturn(false);
@@ -141,8 +170,5 @@ class RoomBookingServiceTest {
         verify(schedule).isAvailable("room-1", "morning");
         verifyNoMoreInteractions(schedule);
         verifyNoInteractions(waitingList);
-    }
-
-    
     }
 }
