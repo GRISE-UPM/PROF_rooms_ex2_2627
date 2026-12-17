@@ -40,10 +40,11 @@ class RoomBookingServiceTest {
 
     @Test // Camino 1 Booked
     void assignRoomBookedTest() {
-        BookingRequest bkr = new BookingRequest("r1", "10pm", 10, false);
+        BookingRequest bkr = new BookingRequest("r1", "10pm", 2, false);
         Room r = new Room("1", 4, true);
-
-        assertEquals(BookingResult.BOOKED, rbs.assignRoom(bkr, List.of(r)));
+        List<Room> lr = new ArrayList<>();
+        lr.add(r);
+        assertEquals(BookingResult.BOOKED, rbs.assignRoom(bkr, lr));
 
         verify(roomSchedule).reserve("1", "10pm", "r1");
         verifyNoInteractions(wList);
@@ -52,9 +53,11 @@ class RoomBookingServiceTest {
     @Test // Camino 2 Unavailable
     void assignRoomUnavailableTest() {
         BookingRequest bkr = new BookingRequest("r1", "10pm", 3, false);
-        List<Room> lr = new ArrayList<>();
+        
         Room r1 = new Room("1", 4, false);
+        List<Room> lr = new ArrayList<>();
         lr.add(r1);
+        
 
         assertEquals(BookingResult.UNAVAILABLE, rbs.assignRoom(bkr, lr));
 
@@ -65,8 +68,9 @@ class RoomBookingServiceTest {
     void assignRoomWaitlistedTest() {
         BookingRequest bkr = new BookingRequest("r1", "10pm", 3, true);
         Room r = new Room("1", 4, true);
-
-        assertEquals(BookingResult.WAITLISTED, rbs.assignRoom(bkr, List.of(r)));
+        List<Room> lr = new ArrayList<>();
+        lr.add(r);
+        assertEquals(BookingResult.WAITLISTED, rbs.assignRoom(bkr, lr));
 
         verify(roomSchedule, never()).reserve(any(), any(), any());
         verify(wList).add("r1", "10pm", 3);
@@ -87,6 +91,9 @@ class RoomBookingServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> rbs.assignRoom(new BookingRequest("r1", "10pm", 0, false), lr));
     }
+
+
+    
 
 
 
