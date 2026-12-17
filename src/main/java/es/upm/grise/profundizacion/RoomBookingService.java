@@ -28,26 +28,37 @@ public class RoomBookingService {
     }
 
     public BookingResult assignRoom(BookingRequest request, List<Room> rooms) {
+        //nodo 1
         validate(request, rooms);
 
+        //nodo 2
         for (Room room : rooms) {
+            //nodo 3
             if (!room.inService()) {
                 continue;
             }
+            //nodo 4
             if (room.capacity() < request.attendees()) {
                 continue;
             }
+            //nodo 5
             if (schedule.isAvailable(room.id(), request.timeSlot())) {
                 schedule.reserve(room.id(), request.timeSlot(), request.id());
+                //nodo 6
                 return BookingResult.BOOKED;
             }
         }
 
+        //nodo 7
         if (request.acceptsWaitingList()) {
             waitingList.add(request.id(), request.timeSlot(), request.attendees());
+            //nodo 8
             return BookingResult.WAITLISTED;
         }
+        //nodo 9
         return BookingResult.UNAVAILABLE;
+
+        //nodo 10 = fin de programa
     }
 
     private void validate(BookingRequest request, List<Room> rooms) {
