@@ -33,6 +33,7 @@ class RoomBookingServiceTest {
     }
 
 
+    // Camino C1: 1 -> 2 -> 7 -> 8 -> 10
     @Test
     void c1_noRooms_acceptsWaitingList_isWaitlisted() {
         BookingRequest request = new BookingRequest("r1", "10:00-11:00", 5, true);
@@ -45,6 +46,7 @@ class RoomBookingServiceTest {
         verifyNoMoreInteractions(waitingList);
     }
 
+    // Camino C2: 1 -> 2 -> 7 -> 9 -> 10
     @Test
     void c2_noRooms_noWaitingList_isUnavailable() {
         BookingRequest request = new BookingRequest("r2", "11:00-12:00", 5, false);
@@ -56,6 +58,7 @@ class RoomBookingServiceTest {
         verifyNoInteractions(waitingList);
     }
 
+    // Camino C3: 1 -> 2 -> 3 -> 2 -> 7 -> 9 -> 10
     @Test
     void c3_roomOutOfService_noWaitingList_isUnavailable() {
         BookingRequest request = new BookingRequest("r3", "12:00-13:00", 2, false);
@@ -68,6 +71,7 @@ class RoomBookingServiceTest {
         verifyNoInteractions(waitingList);
     }
 
+    // Camino C4: 1 -> 2 -> 3 -> 4 -> 2 -> 7 -> 8 -> 10
     @Test
     void c4_roomTooSmall_acceptsWaitingList_isWaitlisted() {
         BookingRequest request = new BookingRequest("r4", "13:00-14:00", 6, true);
@@ -81,6 +85,7 @@ class RoomBookingServiceTest {
         verifyNoMoreInteractions(waitingList);
     }
 
+    // Camino C5: 1 -> 2 -> 3 -> 4 -> 5 -> 2 -> 7 -> 9 -> 10
     @Test
     void c5_roomBusy_noWaitingList_isUnavailable() {
         BookingRequest request = new BookingRequest("r5", "14:00-15:00", 3, false);
@@ -95,6 +100,7 @@ class RoomBookingServiceTest {
         verifyNoInteractions(waitingList);
     }
 
+    // Camino C6: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 10
     @Test
     void c6_roomAvailable_isBooked() {
         BookingRequest request = new BookingRequest("r6", "15:00-16:00", 3, true);
