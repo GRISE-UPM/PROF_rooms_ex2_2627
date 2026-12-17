@@ -1,0 +1,1 @@
+El porcentaje de cobertura de ramas del método assignRoom es de un 100%
