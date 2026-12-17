@@ -28,26 +28,40 @@ public class RoomBookingService {
     }
 
     public BookingResult assignRoom(BookingRequest request, List<Room> rooms) {
+        // 1: Inicio
+        // 2: validar solicitud y lista (operacion unica)
         validate(request, rooms);
 
+        // 3: ¿queda alguna sala por recorrer?
         for (Room room : rooms) {
+            // 4: obtener la siguiente sala
+            // 5: ¿esta la sala en servicio?
             if (!room.inService()) {
                 continue;
             }
+            // 6: le da el aforo ?
             if (room.capacity() < request.attendees()) {
                 continue;
             }
+            // 7: ¿esta libre la sala en la franja solicitada?
             if (schedule.isAvailable(room.id(), request.timeSlot())) {
+                // 8: reservar sala, franja y solicitud
                 schedule.reserve(room.id(), request.timeSlot(), request.id());
+                // 9: devolver BOOKED
                 return BookingResult.BOOKED;
             }
         }
 
+        // 10 admite lista de espera?
         if (request.acceptsWaitingList()) {
+            // 11: registrar datos
             waitingList.add(request.id(), request.timeSlot(), request.attendees());
+            // 12: devolver WAITLISTED
             return BookingResult.WAITLISTED;
         }
+        // 13: UNAVAILABLE
         return BookingResult.UNAVAILABLE;
+        // 14: Fin
     }
 
     private void validate(BookingRequest request, List<Room> rooms) {
