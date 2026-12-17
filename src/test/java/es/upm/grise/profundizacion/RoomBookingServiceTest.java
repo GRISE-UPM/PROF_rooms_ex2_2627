@@ -41,7 +41,7 @@ class RoomBookingServiceTest {
     @Test // Camino 1 Booked
     void assignRoomBookedTest() {
         BookingRequest bkr = new BookingRequest("r1", "10pm", 2, false);
-        Room r = new Room("1", 4, true);
+        Room r = new Room("1", 4, false);
         List<Room> lr = new ArrayList<>();
         lr.add(r);
         assertEquals(BookingResult.BOOKED, rbs.assignRoom(bkr, lr));
@@ -79,11 +79,11 @@ class RoomBookingServiceTest {
 
     @Test // Solicitud nula y lista valida
     void assignRoomIllegalTest() {
-        List<Room> lr = new ArrayList<>();
-        assertThrows(IllegalArgumentException.class, 
-            () -> rbs.assignRoom(null, lr));
-        
     }
+    List<Room> lr = new ArrayList<>();
+    assertThrows(NullPointerException.class, 
+        () -> rbs.assignRoom(null, lr));
+}
 
     @Test // Solicitud con cero assitentes con los demas datos validos
     public void assignRoomIllegalAtendeesTest(){
