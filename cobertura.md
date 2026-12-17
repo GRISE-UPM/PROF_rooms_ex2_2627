@@ -1,0 +1,2 @@
+# Análisis de Cobertura
+Todo el código ha sido cubierto por las pruebas unitarias definidas en RoomBookingServiceTest.java (100% de cobertura de instrucciones y ramas). Tanto de assignRoom, que es probado al completo por los tests asociados a los 6 caminos distintos que se han identificado en el grafo, como validate, que se ha probado con los 5 tests que validan que se lanzan las excepciones correspondientes para cada caso de entrada inválida.
