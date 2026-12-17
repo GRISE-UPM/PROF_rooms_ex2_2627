@@ -28,27 +28,27 @@ public class RoomBookingService {
     }
 
     public BookingResult assignRoom(BookingRequest request, List<Room> rooms) {
-        validate(request, rooms);
+        validate(request, rooms);                                          // nodo 1
 
-        for (Room room : rooms) {
-            if (!room.inService()) {
-                continue;
+        for (Room room : rooms) {                                          // nodo 2 (¿queda alguna sala?)
+            if (!room.inService()) {                                       // nodo 3
+                continue;                                                  // nodo 4
             }
-            if (room.capacity() < request.attendees()) {
-                continue;
+            if (room.capacity() < request.attendees()) {                   // nodo 5
+                continue;                                                  // nodo 6
             }
-            if (schedule.isAvailable(room.id(), request.timeSlot())) {
-                schedule.reserve(room.id(), request.timeSlot(), request.id());
-                return BookingResult.BOOKED;
+            if (schedule.isAvailable(room.id(), request.timeSlot())) {     // nodo 7
+                schedule.reserve(room.id(), request.timeSlot(), request.id()); // nodo 8
+                return BookingResult.BOOKED;                               // nodo 8
             }
         }
 
-        if (request.acceptsWaitingList()) {
-            waitingList.add(request.id(), request.timeSlot(), request.attendees());
-            return BookingResult.WAITLISTED;
+        if (request.acceptsWaitingList()) {                                // nodo 9
+            waitingList.add(request.id(), request.timeSlot(), request.attendees()); // nodo 10
+            return BookingResult.WAITLISTED;                               // nodo 10
         }
-        return BookingResult.UNAVAILABLE;
-    }
+        return BookingResult.UNAVAILABLE;                                  // nodo 11
+    }                                                                      // nodo 12 (salida)
 
     private void validate(BookingRequest request, List<Room> rooms) {
         Objects.requireNonNull(request, "request is required");
