@@ -5,6 +5,7 @@ import static es.upm.grise.profundizacion.RoomBookingService.BookingResult.UNAVA
 import static es.upm.grise.profundizacion.RoomBookingService.BookingResult.WAITLISTED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -29,16 +30,14 @@ class RoomBookingServiceTest {
     private static final String ROOM_ID = "A1";
     private static final int ATTENDEES = 20;
 
-    @Mock
     private RoomSchedule schedule;
-
-    @Mock
     private WaitingList waitingList;
-
     private RoomBookingService service;
 
     @BeforeEach
     void setUp() {
+        schedule = mock(RoomSchedule.class);
+        waitingList = mock(WaitingList.class);
         service = new RoomBookingService(schedule, waitingList);
     }
 
