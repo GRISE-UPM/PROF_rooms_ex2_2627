@@ -28,26 +28,26 @@ public class RoomBookingService {
     }
 
     public BookingResult assignRoom(BookingRequest request, List<Room> rooms) {
-        validate(request, rooms);
+        validate(request, rooms);       //1
 
-        for (Room room : rooms) {
-            if (!room.inService()) {
+        for (Room room : rooms) {       //2
+            if (!room.inService()) {    //3
                 continue;
             }
-            if (room.capacity() < request.attendees()) {
+            if (room.capacity() < request.attendees()) {              //4
                 continue;
             }
-            if (schedule.isAvailable(room.id(), request.timeSlot())) {
-                schedule.reserve(room.id(), request.timeSlot(), request.id());
-                return BookingResult.BOOKED;
+            if (schedule.isAvailable(room.id(), request.timeSlot())) {          //5
+                schedule.reserve(room.id(), request.timeSlot(), request.id());  //6
+                return BookingResult.BOOKED;                                    //9 (final)
             }
         }
 
-        if (request.acceptsWaitingList()) {
-            waitingList.add(request.id(), request.timeSlot(), request.attendees());
-            return BookingResult.WAITLISTED;
+        if (request.acceptsWaitingList()) {             //7
+            waitingList.add(request.id(), request.timeSlot(), request.attendees()); //8
+            return BookingResult.WAITLISTED;            //9 (final)
         }
-        return BookingResult.UNAVAILABLE;
+        return BookingResult.UNAVAILABLE;               //9 (final)
     }
 
     private void validate(BookingRequest request, List<Room> rooms) {
